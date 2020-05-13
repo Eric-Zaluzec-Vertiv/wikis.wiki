@@ -1,5 +1,5 @@
 #### [ Description ] ####
-- A test was setup to determine if a server/client socket communication could remain active once an existing NAT rule is removed from the iptables of the EdgeCore AS4630 switch platform; which is between the server & client devices network. 
+- A test was setup to determine if a server/client socket communication could remain active once an existing NAT rule is removed from the iptables of the EdgeCore AS4630 switch platform; which is between the server & client device network. 
 
 - Server & client devices were running custom Linux OS.
 - EdgeCore AS4630 was running a generic SONiC OS.
