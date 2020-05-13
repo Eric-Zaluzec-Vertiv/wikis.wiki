@@ -1,3 +1,5 @@
+*This wiki includes rough notes for SONiC nat testing. A formal collection of test notes can be found [here](https://github.com/Eric-Zaluzec-Vertiv/wikis/wiki/EdgeCore-AS4630-SONiC-NAT-test). 
+
 Testing if SONiC OS' NAT on edgecore as4630 allowed a DNAT client/server socket to stay active once the rule was removed. This testing turned out to be true however along with the DNAT rule, I had to add a MASQUERADE(snat) rule or else the client would just wait. Adding route on server to tor didn't help (`route add default gw 10.207.15.81 dev enp2s0`). Once rules were removed, the socket stayed opened; even when iptables was completely empty.
 
 ```
