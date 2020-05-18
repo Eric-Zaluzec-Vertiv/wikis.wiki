@@ -1,5 +1,6 @@
 ### Build notes ###
 - Tested on ubuntu 16 hsv-red build machine
+- Setting platform type to broadcom installs files for all devices using broadcom in image. When building custom eSONiC, to save disk space; it would be best to only install device specific platform files. 
 - Prereq:
 ```
     docker
