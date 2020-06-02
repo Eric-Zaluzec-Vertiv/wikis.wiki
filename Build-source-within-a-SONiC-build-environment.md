@@ -1,0 +1,93 @@
+### Summary ###
+This wiki gives information about how to build & install [Vertiv source code within a SONiC build environment](https://github.com/vertiv-it-systems/damascus-home/issues/9). The build environment was tested on Ubuntu v16 server.
+
+A sonic-buildimage repository with examples can be found [here](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv).
+	
+#### I. Build directories ####
+
+- **A.** In the sonic-buildimage repository, there are .mk files in rules directory and rules.mk files in the platform directory. These files are the frontend recipe makefiles which holds the metadata to describe how source code should be built.
+
+- **B.** The sub-directories in the src directory is the backend source code and Makefiles to build the source.
+
+- **C.** The sub-directories in the docker directory and the platform/broadcom directory is the backend container files and Dockerfiles to build docker containers.
+
+- **D.** The vertiv-build directory includes scripts to kick off a build.
+
+#### II. Build environment files ####
+
+In the sonic-buildimage repository, the rules/config file includes build configuration parameters like how many parallel processes can the build run on the server.
+
+#### III. Frontend recipe makefile metadata ####
+
+Recipe makefiles require a target group to be defined. A target group is a set of predefined build rules for specific source code type. Target groups include packages to be built with dpkg, with a python setup script, with a standard makefile, to install a local deb file, to copy local files, to install a deb file from web, to copy files from web, as a simple docker image, or as a docker image. The difference between simple docker image and docker image is that a docker image has to reference a sonic docker image to built from while a simple docker image can be any container image to start(i.e. alpine).
+
+#### IV. Adding source to build environment ####
+- **A.** This example covers adding source code to build environment that is to be installed on the target's host system. The target group defined for this source code is to be built/installed using dpkg. The source code uses autotools to build.
+
+- **B.** The backend for this example is under [src/helloworld](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/helloworld). Since dpkg will be used to build and install the code, the debian/ directory was required to be populated. This directory was populated using the debmake tool and following a [debmake guide](https://www.debian.org/doc/manuals/debmake-doc/ch08.en.html#autotools-single) for an autotools project.
+
+- **C.** The frontend files (helloworkd.mk & helloworld.dep) for this example are under [rules/](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules). 
+
+    The helloworld.mk file defines:
+    - Adding helloworld to dpkg target group, `SONIC_DPKG_DEBS += $(HELLOWORLD)`
+    - The source code path, `$(HELLOWORLD)_SRC_PATH = $(SRC_PATH)/helloworld`
+    - The name and version of the deb file,  `HELLOWORLD = helloworld_$(HELLOWORLD_VERSION)_$(CONFIGURED_ARCH).deb`
+
+- **D.** Overall structure of this example in the repository looks like:
+```
+ sonic-buildimage/
+	src/
+		helloworld/
+		  configure.ac
+		  Makefile.am
+		  helloAutotools.c
+		debian/
+		  rules
+		  changelog
+		  control
+		  ...
+	rules/
+	  helloworld.dep
+	  helloworld.mk
+```	  
+
+- **E.** Once the build environment is initialized and configured, a user can build their single package for testing by running the command, `make target/debs/buster/helloworld_1.0-1_amd64.deb`
+
+    To clean, run command, `make target/debs/buster/helloworld_1.0-1_amd64.deb-clean`
+
+#### V. Adding simple docker image to build environment ####
+This example covers adding a docker container to the build environment that is to be installed on the target's host system. The target group defined for this is a simple docker image. 
+
+- **A.** The backend Dockerfile for this example is under [platform/broadcom/docker-alpine/
+](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/platform/broadcom/docker-alpine). 
+
+- **B.** The frontend files (docker-alpine.mk & docker-alpine.dep) for this example are under [platform/broadcom/](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/platform/broadcom). 
+
+- **C.** The docker-alpine.mk file defines:
+    - Adding docker-alpine to simple docker image target group, `SONIC_SIMPLE_DOCKER_IMAGES += $(DOCKER_ALPINE)`
+    - Container runtime options, `$(DOCKER_ALPINE)_CONTAINER_NAME = alpine-iptables`
+     
+      `$(DOCKER_ALPINE)_RUN_OPT +=     --net=host --privileged -t`
+    - Dockerfile path, `$(DOCKER_ALPINE)_PATH = $(PLATFORM_PATH)/$(DOCKER_ALPINE_STEM)`
+    - Container tarball, ` DOCKER_ALPINE = $(DOCKER_ALPINE_STEM).gz`
+
+    The [rules.mk](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/blob/ez-vertiv/platform/broadcom/rules.mk) and [rules.dep](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/blob/ez-vertiv/platform/broadcom/rules.dep) in platform/broadcom/ directory need to be updated to include building docker-alpine. 
+    - Example in rules.mk: `include $(PLATFORM_PATH)/docker-alpine.mk`
+
+- **D.** Overall structure of this example in the repository looks like:
+```
+ sonic-buildimage/
+	platform/
+		broadcom/
+		  rules.mk
+		  rules.dep
+		  docker-alpine.mk
+		  docker-alpine.dep
+			docker-alpine/
+			  Dockerfile
+			  start.sh
+```
+
+- **E.** To build: `make target/docker-alpine.gz` 
+
+    To clean: `make target/docker-alpine.gz-clean`
