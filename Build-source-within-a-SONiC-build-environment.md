@@ -21,12 +21,12 @@ In the sonic-buildimage repository, the rules/config file includes build configu
 
 Recipe makefiles require a target group to be defined. A target group is a set of predefined build rules for specific source code type. Target groups include packages to be built with dpkg, with a python setup script, with a standard makefile, to install a local deb file, to copy local files, to install a deb file from web, to copy files from web, as a simple docker image, or as a docker image. The difference between simple docker image and docker image is that a docker image has to reference a sonic docker image to built from while a simple docker image can be any container image to start(i.e. alpine).
 
-#### IV. Adding source to build environment ####
+#### IV. Adding dpkg source to build environment ####
 - **A.** This example covers adding source code to build environment that is to be installed on the target's host system. The target group defined for this source code is to be built/installed using dpkg. The source code uses autotools to build.
 
 - **B.** The backend for this example is under [src/helloworld](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/helloworld). Since dpkg will be used to build and install the code, the debian/ directory was required to be populated. This directory was populated using the debmake tool and following a [debmake guide](https://www.debian.org/doc/manuals/debmake-doc/ch08.en.html#autotools-single) for an autotools project.
 
-- **C.** The frontend files (helloworkd.mk & helloworld.dep) for this example are under [rules/](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules). 
+- **C.** The frontend files (helloworld.mk & helloworld.dep) for this example are under [rules/](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules). 
 
     The helloworld.mk file defines:
     - Adding helloworld to dpkg target group, `SONIC_DPKG_DEBS += $(HELLOWORLD)`
@@ -91,3 +91,48 @@ This example covers adding a docker container to the build environment that is t
 - **E.** To build: `make target/docker-alpine.gz` 
 
     To clean: `make target/docker-alpine.gz-clean`
+	
+#### VI. Adding makefile source to build environment ####
+- **A.** This example covers adding source code to build environment that is to be installed on the target's host system. The target group defined for this source code is to be built/installed using standard makefile. The source code uses autotools to build.
+
+- **B.** The backend for this example is under [src/hellomake](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/hellomake/helloworld). Since a standard Makefile is used for this project, the top level Makefile can be a script which defines the commands to build the source code. 
+    The [Makefile](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/hellomake/Makefile) defines the following:
+	- Sets TARGET deb file name `MAIN_TARGET = hellomake_$(CONFIGURED_ARCH).deb`.
+	- Runs autotool commands and uses the dpkg-deb command to package up the binary output.
+	
+
+- **C.** The frontend files (hellomake.mk & hellomake.dep) for this example are under [rules/](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules). 
+
+    The hellomake.mk file defines:
+    - Adding helloworld to makefile target group, `SONIC_MAKE_DEBS += $(HELLOMAKE)`
+    - The source code path, `$(HELLOMAKE)_SRC_PATH = $(SRC_PATH)/hellomake`
+    - The name and version of the deb file,  `HELLOMAKE = hellomake_$(CONFIGURED_ARCH).deb`
+- **D.** Overall structure of this example in the repository looks like:
+```
+ sonic-buildimage/
+	src/
+		hellomake/
+		  Makefile
+		    helloworld/
+		      configure.ac
+		      Makefile.am
+		      helloAutotools.c
+	rules/
+	  hellomake.dep
+	  hellomake.mk
+```	  
+
+#### VII. Other examples ####
+
+- **A.** GO
+    - [Frontend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules/sonic-mgmt-framework.mk)
+	- [Backend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/sonic-mgmt-framework)
+
+- **B.** Python Deb
+	- [Frontend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules/sonic-ledd.mk)
+	- [Backend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/sonic-platform-daemons/sonic-ledd)
+	
+- **C.** Python Standard Makefile
+	- [Frontend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules/python-click.mk)
+	- [Backend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/python-click)
+	
