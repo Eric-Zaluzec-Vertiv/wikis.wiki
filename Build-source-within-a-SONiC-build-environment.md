@@ -1,21 +1,29 @@
 ### Summary ###
-This wiki gives information about how to build & install [Vertiv source code within a SONiC build environment](https://github.com/vertiv-it-systems/damascus-home/issues/9). The build environment was tested on Ubuntu v16 server.
+This wiki gives information about how to build & install [Vertiv source code within a SONiC build environment](https://github.com/vertiv-it-systems/damascus-home/issues/9). The build environment was tested on an Ubuntu 16 server.
 
 A sonic-buildimage repository with examples can be found [here](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv).
 	
 #### I. Build directories ####
 
-- **A.** In the sonic-buildimage repository, there are .mk files in rules directory and rules.mk files in the platform directory. These files are the frontend recipe makefiles which holds the metadata to describe how source code should be built.
+- **A.** In the sonic-buildimage repository, there are .mk files in the rules directory and rules.mk files in the platform directory. These files are the frontend recipe makefiles which holds the metadata to describe how source code should be built.
 
-- **B.** The sub-directories in the src directory is the backend source code and Makefiles to build the source.
+- **B.** Directories in the src directory include all of the backend source code and Makefiles to build the source.
 
-- **C.** The sub-directories in the docker directory and the platform/broadcom directory is the backend container files and Dockerfiles to build docker containers.
+- **C.** Directories in the docker directory and in the platform/broadcom directory are the backend container files and Dockerfiles to build docker containers.
 
 - **D.** The vertiv-build directory includes scripts to kick off a build.
-
+    - Steps to build an image for the EdgeCore AS4630 hardware are the following. Note that these steps will change once build process is more refined. 
+		```
+		$ git clone -b ez-vertiv https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage
+		$ cd sonic-buildimage/vertiv-build/
+		$ ./prereq-build.sh
+		$ ./build-init.sh
+		$ ./build-broadcom-platform.sh
+		$ ls -al ../target/sonic-broadcom.bin 		
+		```
 #### II. Build environment files ####
 
-In the sonic-buildimage repository, the rules/config file includes build configuration parameters like how many parallel processes can the build run on the server.
+In the sonic-buildimage repository, the rules/config file includes build configuration parameters. For example, this config file defines how many parallel processes can the build environment run on the server.
 
 #### III. Frontend recipe makefile metadata ####
 
