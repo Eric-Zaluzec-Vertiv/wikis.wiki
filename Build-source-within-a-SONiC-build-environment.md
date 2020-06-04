@@ -143,4 +143,14 @@ This example covers adding a docker container to the build environment that is t
 - **C.** Python Standard Makefile
 	- [Frontend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/rules/python-click.mk)
 	- [Backend](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/tree/ez-vertiv/src/python-click)
-	
+
+#### VIII. Broadcom ONIE image ####
+The [one-image.mk](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/blob/ez-vertiv/platform/broadcom/one-image.mk) file under the sonic-buildimage/platform/broadcom directory is the recipe file that builds the sonic-broadcom.bin image. 
+
+To install an application, built in the sonic-buildimage, with the sonic-broadcom.bin image; add the application's recipe name to `$(SONIC_ONE_IMAGE)_LAZY_INSTALLS`.
+
+[Examples](https://github.com/Eric-Zaluzec-Vertiv/sonic-buildimage/blob/ez-vertiv/platform/broadcom/one-image.mk#L62) from sections IV and VI is as follows. Note that docker images do not need to be added here. 
+```
+$(SONIC_ONE_IMAGE)_LAZY_INSTALLS += $(HELLOMAKE) \
+                                    $(HELLOWORLD)	
+```	
